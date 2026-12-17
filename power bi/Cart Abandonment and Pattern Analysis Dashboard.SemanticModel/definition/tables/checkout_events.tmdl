@@ -1,0 +1,159 @@
+table checkout_events
+	lineageTag: 23ceffd6-da9b-465d-a14d-27ac0d3eb240
+
+	column event_id
+		dataType: string
+		lineageTag: 55febf7c-e1a7-45cb-90e1-bbd6d67506da
+		summarizeBy: none
+		sourceColumn: event_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column session_id
+		dataType: string
+		lineageTag: d906ecdc-c0b6-48b4-b332-95a61b12b823
+		summarizeBy: none
+		sourceColumn: session_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: b7008e3b-4581-4d0f-b7f8-d2c9a0903daa
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column cart_id
+		dataType: string
+		lineageTag: 97d49a86-06f8-47e6-9ee2-46b7ab274361
+		summarizeBy: none
+		sourceColumn: cart_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_name
+		dataType: string
+		lineageTag: 5978024b-9f8a-4ffe-acbd-4836c0826a00
+		summarizeBy: none
+		sourceColumn: event_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column step_number
+		dataType: int64
+		formatString: 0
+		lineageTag: fe9e4186-dc3f-4698-8ead-8588fd059076
+		summarizeBy: sum
+		sourceColumn: step_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 46e45ae4-5e64-4cf9-96f0-925d6b66c28e
+		summarizeBy: none
+		sourceColumn: event_timestamp
+
+		variation Variation
+			isDefault
+			relationship: 663d6d67-49a6-4f59-9976-b70a3ed108d7
+			defaultHierarchy: LocalDateTable_6ce687be-78ae-4b6a-a8c7-5c946e4b17fd.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_status
+		dataType: string
+		lineageTag: 99c5e54b-7055-45e8-b964-fb3cf88144c9
+		summarizeBy: none
+		sourceColumn: event_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column logical_event_id
+		dataType: string
+		lineageTag: 9129fd97-50de-47f1-af8f-05caf6985bcb
+		summarizeBy: none
+		sourceColumn: logical_event_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_timestamp_ist
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a6792ce6-4692-4a2c-ad98-a0d698b79a3c
+		summarizeBy: none
+		sourceColumn: event_timestamp_ist
+
+		variation Variation
+			isDefault
+			relationship: 90a8c467-f8bd-4ffb-b02b-5c36d87a3bcc
+			defaultHierarchy: LocalDateTable_fa414107-8b8f-43c4-9304-de4c9e246c30.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 04c32c5a-809b-472e-a68f-fa7a35cd51f8
+		summarizeBy: none
+		sourceColumn: event_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Checkout Weekday' =
+			
+			FORMAT(
+			    checkout_events[event_timestamp_ist],
+			    "dddd"
+			)
+		lineageTag: acfbba9f-a5eb-4a44-9643-238cefecd504
+		summarizeBy: none
+		sortByColumn: 'Weekday Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Weekday Sort' =
+			
+			WEEKDAY(
+			    checkout_events[event_timestamp_ist],
+			    2
+			)
+		formatString: 0
+		lineageTag: 71e31049-cc58-44ee-9604-3b31c974b680
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Checkout Hour' =
+			
+			HOUR(
+			    checkout_events[event_timestamp_ist]
+			)
+		formatString: 0
+		lineageTag: c8dd8403-0a3a-4710-84ed-228063e16322
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition checkout_events = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("E:\Crt Abandonment part 2\Cleaned Data\checkout_events.csv"), [Delimiter = ",", Columns = 10, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"event_id", type text}, {"session_id", type text}, {"customer_id", type text}, {"cart_id", type text}, {"event_name", type text}, {"step_number", Int64.Type}, {"event_timestamp", type datetime}, {"event_status", type text}, {"logical_event_id", type text}, {"event_timestamp_ist", type datetime}}, "en-US"),
+				  #"Duplicated column" = Table.DuplicateColumn(#"Changed column type", "event_timestamp_ist", "event_timestamp_ist - Copy"),
+				  #"Renamed columns" = Table.RenameColumns(#"Duplicated column", {{"event_timestamp_ist - Copy", "event_date"}}),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Renamed columns", {{"event_date", type date}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

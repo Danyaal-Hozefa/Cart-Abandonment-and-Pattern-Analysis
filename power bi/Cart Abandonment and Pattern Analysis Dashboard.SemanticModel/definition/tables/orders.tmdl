@@ -1,0 +1,166 @@
+table orders
+	lineageTag: 1a54eee9-4609-4320-8f14-97750f4380c8
+
+	column order_id
+		dataType: string
+		lineageTag: 358114cb-76ef-4e5f-bfcd-6b4a6c19f255
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column session_id
+		dataType: string
+		lineageTag: 63faee46-5f71-4e10-af18-071717998f74
+		summarizeBy: none
+		sourceColumn: session_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column cart_id
+		dataType: string
+		lineageTag: 82cd5a5a-094b-4f5b-bad4-c78bbae0f244
+		summarizeBy: none
+		sourceColumn: cart_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: 9d524256-cd69-4be4-96f9-6e1371fd0a5a
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a9b01c41-d07d-402c-90aa-6a94d8160a06
+		summarizeBy: none
+		sourceColumn: order_timestamp
+
+		variation Variation
+			isDefault
+			relationship: 4247fff0-42ff-4c75-8a92-a8b2bd9eef4e
+			defaultHierarchy: LocalDateTable_727d29fd-491c-4c56-aa15-46c6c32dc8a6.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		lineageTag: 47c58837-91a6-4e6b-bd41-781e0ad626f0
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column subtotal
+		dataType: double
+		lineageTag: e39ab792-ad51-4337-9033-646dd5587003
+		summarizeBy: sum
+		sourceColumn: subtotal
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_amount
+		dataType: double
+		lineageTag: 6050e0bf-98e6-499d-a98e-4b24ceb3f02d
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column shipping_cost
+		dataType: int64
+		formatString: 0
+		lineageTag: 3819ee90-850a-4402-a244-10523583b4cf
+		summarizeBy: sum
+		sourceColumn: shipping_cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column tax_amount
+		dataType: double
+		lineageTag: 447fd009-0c9d-428a-9958-cb5f10a5e99b
+		summarizeBy: sum
+		sourceColumn: tax_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column order_value
+		dataType: double
+		lineageTag: c53d0fc8-133b-4f21-ac7a-62bd15c934d9
+		summarizeBy: sum
+		sourceColumn: order_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column coupon_code
+		dataType: string
+		lineageTag: cc2d5bba-8d8e-45c8-879e-2d564afc18a1
+		summarizeBy: none
+		sourceColumn: coupon_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipping_method
+		dataType: string
+		lineageTag: e09b708d-c391-41f1-ac79-74cf9b78c479
+		summarizeBy: none
+		sourceColumn: shipping_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column cod_fee
+		dataType: int64
+		formatString: 0
+		lineageTag: 16adbbf9-1a2c-4923-9803-3e8bc20d27ca
+		summarizeBy: sum
+		sourceColumn: cod_fee
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_net_order
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9cd43039-d34a-41ae-ab93-8ae9894dcdd6
+		summarizeBy: none
+		sourceColumn: is_net_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: df12f274-d172-4b26-a7ab-22ce2cbc419b
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition orders = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("E:\Crt Abandonment part 2\Cleaned Data\orders.csv"), [Delimiter = ",", Columns = 15, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"order_id", type text}, {"session_id", type text}, {"cart_id", type text}, {"customer_id", type text}, {"order_timestamp", type datetime}, {"order_status", type text}, {"subtotal", type number}, {"discount_amount", type number}, {"shipping_cost", Int64.Type}, {"tax_amount", type number}, {"order_value", type number}, {"coupon_code", type text}, {"shipping_method", type text}, {"cod_fee", Int64.Type}, {"is_net_order", type logical}}, "en-US"),
+				  #"Duplicated column" = Table.DuplicateColumn(#"Changed column type", "order_timestamp", "order_timestamp - Copy"),
+				  #"Renamed columns" = Table.RenameColumns(#"Duplicated column", {{"order_timestamp - Copy", "order_date"}}),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Renamed columns", {{"order_date", type date}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

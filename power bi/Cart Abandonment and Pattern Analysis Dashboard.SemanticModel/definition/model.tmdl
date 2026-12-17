@@ -1,0 +1,45 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["cart_items","checkout_events","customers","date","orders","payment_attempts","products","sessions","_Measure"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table cart_items
+ref table DateTableTemplate_cf7561db-0d8c-4f23-a71d-e23866cd60ce
+ref table LocalDateTable_fbb980aa-6fab-4c7d-884a-befd23617ecb
+ref table LocalDateTable_81446e89-0dad-476a-a2e2-64054e17f910
+ref table checkout_events
+ref table LocalDateTable_6ce687be-78ae-4b6a-a8c7-5c946e4b17fd
+ref table customers
+ref table LocalDateTable_b7208cc3-a674-459d-afd4-8379fc5ce210
+ref table date
+ref table LocalDateTable_89d0dc3e-a053-491b-abb5-525ba38da979
+ref table orders
+ref table payment_attempts
+ref table products
+ref table sessions
+ref table LocalDateTable_87f20c2d-a48c-449f-a036-a55df219ac30
+ref table LocalDateTable_f5cb9328-7731-4585-b9b5-ec917c560bc2
+ref table LocalDateTable_8eab98c3-c0b4-4109-ae1d-dafe6e519596
+ref table LocalDateTable_57d242c3-1eb2-487c-b239-f9b04c50497a
+ref table _Measures
+ref table Dim_Carts
+ref table LocalDateTable_7f3431f5-8ff6-4221-8889-961e30969c89
+ref table LocalDateTable_971796c6-60e8-4dab-9509-14f7ba230316
+ref table LocalDateTable_727d29fd-491c-4c56-aa15-46c6c32dc8a6
+ref table LocalDateTable_a89657f0-7dda-4c77-ae1b-5d30f295b783
+ref table LocalDateTable_fa414107-8b8f-43c4-9304-de4c9e246c30
+ref table _Measure
+ref table 'Checkout Transitions'
+
+ref cultureInfo en-US
+

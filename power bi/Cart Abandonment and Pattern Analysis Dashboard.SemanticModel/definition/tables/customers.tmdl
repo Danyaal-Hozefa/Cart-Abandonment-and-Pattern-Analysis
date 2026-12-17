@@ -1,0 +1,80 @@
+table customers
+	lineageTag: 961326dd-96a1-4987-9a95-9a0a87d2fd32
+
+	column customer_id
+		dataType: string
+		lineageTag: 72852aaf-dfd8-4d82-b2b7-a965021761b9
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column registration_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f95e4651-f711-4afe-a3ce-b3c43435d4ca
+		summarizeBy: none
+		sourceColumn: registration_date
+
+		variation Variation
+			isDefault
+			relationship: 91e246c5-24b1-4535-9091-47be3d67e691
+			defaultHierarchy: LocalDateTable_b7208cc3-a674-459d-afd4-8379fc5ce210.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column customer_segment
+		dataType: string
+		lineageTag: 0779eca7-7cfa-4124-b79e-e5edbcda0f65
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_location
+		dataType: string
+		lineageTag: 588fb31c-931d-453d-b4a7-a8d062489ff9
+		summarizeBy: none
+		sourceColumn: customer_location
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_status
+		dataType: string
+		lineageTag: 494644b2-4312-4f3d-8558-a2678159ef25
+		summarizeBy: none
+		sourceColumn: customer_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column city_tier
+		dataType: string
+		lineageTag: 442f1131-af0d-441b-9973-18325145a4f0
+		summarizeBy: none
+		sourceColumn: city_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_plus_member
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 767e5b7d-bafa-4988-97f0-0582b9c8cc80
+		summarizeBy: none
+		sourceColumn: is_plus_member
+
+		annotation SummarizationSetBy = Automatic
+
+	partition customers = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("E:\Crt Abandonment part 2\Cleaned Data\customers.csv"), [Delimiter = ",", Columns = 7, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"customer_id", type text}, {"registration_date", type date}, {"customer_segment", type text}, {"customer_location", type text}, {"customer_status", type text}, {"city_tier", type text}, {"is_plus_member", type logical}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

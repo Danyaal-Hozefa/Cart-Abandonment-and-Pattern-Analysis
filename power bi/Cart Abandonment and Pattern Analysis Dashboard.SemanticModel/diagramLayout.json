@@ -1,0 +1,177 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 271.9898601542136,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 667.29879429219909,
+            "y": 29.56611574389035
+          },
+          "nodeIndex": "cart_items",
+          "nodeLineageTag": "00ce40d4-bb86-49f1-8736-e81caf962914",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 243.66196925428085,
+            "y": 652.69114762614277
+          },
+          "nodeIndex": "checkout_events",
+          "nodeLineageTag": "23ceffd6-da9b-465d-a14d-27ac0d3eb240",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 351.18623324161791
+          },
+          "nodeIndex": "customers",
+          "nodeLineageTag": "961326dd-96a1-4987-9a95-9a0a87d2fd32",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 996.93080640921562,
+            "y": 27.453222617335598
+          },
+          "nodeIndex": "date",
+          "nodeLineageTag": "f4c26087-effc-4716-9bf1-46accc87c255",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 423.94712298492675,
+            "y": 326.77216010583334
+          },
+          "nodeIndex": "orders",
+          "nodeLineageTag": "1a54eee9-4609-4320-8f14-97750f4380c8",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 833.32396802211247,
+            "y": 383.4023091774045
+          },
+          "nodeIndex": "payment_attempts",
+          "nodeLineageTag": "b29fe883-4709-481b-bf61-9c70788f6a6a",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 270.46343824450923,
+            "y": -50
+          },
+          "nodeIndex": "products",
+          "nodeLineageTag": "615c9454-56c2-45d6-9868-572465ea6004",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 645.12917692713484,
+            "y": 711.66176292633838
+          },
+          "nodeIndex": "sessions",
+          "nodeLineageTag": "c2c0c782-2c88-4831-bbaa-299709b15611",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1230.9308064092156,
+            "y": 430.83088146316913
+          },
+          "nodeIndex": "_Measures",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1216.328221685279,
+            "y": 776.8730329960805
+          },
+          "nodeIndex": "Dim_Carts",
+          "nodeLineageTag": "56efc607-7bb0-418d-b949-695794de54a1",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1464.9308064092156,
+            "y": 478.83088146316913
+          },
+          "nodeIndex": "_Measure",
+          "nodeLineageTag": "536bd25a-441b-42d1-894f-792519283240",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1387.6508801444509,
+            "y": 198.5560126260095
+          },
+          "nodeIndex": "Checkout Transitions",
+          "nodeLineageTag": "5426ff39-fd0f-491d-a725-61cac9deb898",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 63.287087723234038,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

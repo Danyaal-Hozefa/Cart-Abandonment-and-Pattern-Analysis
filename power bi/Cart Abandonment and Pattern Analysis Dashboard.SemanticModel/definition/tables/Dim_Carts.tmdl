@@ -1,0 +1,55 @@
+table Dim_Carts
+	lineageTag: 56efc607-7bb0-418d-b949-695794de54a1
+
+	column cart_id
+		lineageTag: c65d40db-4b97-4a0e-8d48-bbbf7d46bfd9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [cart_id]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer ID' =
+			
+			LOOKUPVALUE(
+			    checkout_events[customer_id],
+			    checkout_events[cart_id],
+			    Dim_Carts[cart_id]
+			)
+		lineageTag: 888f1563-cb13-47ca-aaa6-b71f965d516c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Carts = calculated
+		mode: import
+		source = ```
+				
+				FILTER(
+				    DISTINCT(
+				        UNION(
+				            SELECTCOLUMNS(
+				                cart_items,
+				                "cart_id", cart_items[cart_id]
+				            ),
+				            SELECTCOLUMNS(
+				                checkout_events,
+				                "cart_id", checkout_events[cart_id]
+				            ),
+				            SELECTCOLUMNS(
+				                payment_attempts,
+				                "cart_id", payment_attempts[cart_id]
+				            ),
+				            SELECTCOLUMNS(
+				                orders,
+				                "cart_id", orders[cart_id]
+				            )
+				        )
+				    ),
+				    NOT ISBLANK([cart_id])
+				)
+				
+				```
+
+	annotation PBI_Id = 0bab7df26bfe4d059cf98e520a928272
+

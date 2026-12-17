@@ -1,0 +1,110 @@
+table payment_attempts
+	lineageTag: b29fe883-4709-481b-bf61-9c70788f6a6a
+
+	column payment_id
+		dataType: string
+		lineageTag: 67129405-4139-4434-a799-e1117545518b
+		summarizeBy: none
+		sourceColumn: payment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column session_id
+		dataType: string
+		lineageTag: 18c3c6be-6e94-4435-8416-1260a6cb58ed
+		summarizeBy: none
+		sourceColumn: session_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column cart_id
+		dataType: string
+		lineageTag: 0e8301c9-77a8-45ff-8af8-e2e4feed9c7e
+		summarizeBy: none
+		sourceColumn: cart_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column attempt_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 64e20250-b004-4a27-bcad-43f5cc4dba70
+		summarizeBy: sum
+		sourceColumn: attempt_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 98f6f5b4-7137-4ac0-aa49-3af16713e459
+		summarizeBy: none
+		sourceColumn: payment_timestamp
+
+		variation Variation
+			isDefault
+			relationship: db9d6a69-df65-48dc-a926-c085795bdb3a
+			defaultHierarchy: LocalDateTable_971796c6-60e8-4dab-9509-14f7ba230316.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method
+		dataType: string
+		lineageTag: 04f98c77-8291-4830-b462-9bbeaca87a63
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_status
+		dataType: string
+		lineageTag: 37002fe9-b229-4ccf-b00d-e10b5ca23055
+		summarizeBy: none
+		sourceColumn: payment_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column failure_reason
+		dataType: string
+		lineageTag: d5b7bfba-c50a-43ea-a13c-84c37e8824c5
+		summarizeBy: none
+		sourceColumn: failure_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: double
+		lineageTag: a8f77221-7d3b-4fee-b8bb-0153220f41b9
+		summarizeBy: sum
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column payment_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a77d13b1-91d3-42af-8edd-92f30c384535
+		summarizeBy: none
+		sourceColumn: payment_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition payment_attempts = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("E:\Crt Abandonment part 2\Cleaned Data\payment_attempts.csv"), [Delimiter = ",", Columns = 9, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"payment_id", type text}, {"session_id", type text}, {"cart_id", type text}, {"attempt_number", Int64.Type}, {"payment_timestamp", type datetime}, {"payment_method", type text}, {"payment_status", type text}, {"failure_reason", type text}, {"amount", type number}}, "en-US"),
+				  #"Duplicated column" = Table.DuplicateColumn(#"Changed column type", "payment_timestamp", "payment_timestamp - Copy"),
+				  #"Renamed columns" = Table.RenameColumns(#"Duplicated column", {{"payment_timestamp - Copy", "payment_date"}}),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Renamed columns", {{"payment_date", type date}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

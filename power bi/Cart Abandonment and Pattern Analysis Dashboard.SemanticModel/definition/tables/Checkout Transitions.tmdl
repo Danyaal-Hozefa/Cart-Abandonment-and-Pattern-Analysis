@@ -1,0 +1,75 @@
+table 'Checkout Transitions'
+	lineageTag: 5426ff39-fd0f-491d-a725-61cac9deb898
+
+	column Transition
+		lineageTag: 04eb95c1-1960-4f3b-b5b7-e5998b746e22
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Transition]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Current Stage'
+		lineageTag: 8b2f013c-a6b3-4b16-8e5c-5d7ff245d557
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Current Stage]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Next Stage'
+		lineageTag: f102d381-8758-4378-9239-3a2ced719567
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Next Stage]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort Order'
+		formatString: 0
+		lineageTag: 7290f0e9-1dbd-4296-8376-5ee49bfa7cff
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Sort Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Checkout Transitions' = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Transition", STRING,
+				    "Current Stage", STRING,
+				    "Next Stage", STRING,
+				    "Sort Order", INTEGER,
+				    {
+				        {
+				            "Checkout Initiated → Address Submitted",
+				            "checkout_initiated",
+				            "address_submitted",
+				            1
+				        },
+				        {
+				            "Address Submitted → Shipping Selected",
+				            "address_submitted",
+				            "shipping_selected",
+				            2
+				        },
+				        {
+				            "Shipping Selected → Payment Initiated",
+				            "shipping_selected",
+				            "payment_initiated",
+				            3
+				        },
+				        {
+				            "Payment Initiated → Order Completed",
+				            "payment_initiated",
+				            "order_completed",
+				            4
+				        }
+				    }
+				)
+
+	annotation PBI_Id = 84aaeb2ecdc7489bafac2d4781935d39
+

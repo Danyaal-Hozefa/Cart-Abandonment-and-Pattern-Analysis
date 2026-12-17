@@ -1,0 +1,129 @@
+relationship cc241809-7ab5-481f-99c8-ff08dfc77f87
+	joinOnDateBehavior: datePartOnly
+	fromColumn: cart_items.item_added_at
+	toColumn: LocalDateTable_fbb980aa-6fab-4c7d-884a-befd23617ecb.Date
+
+relationship b296b0e4-be24-4bb1-ae0c-6d39e2e8440f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: cart_items.item_updated_at
+	toColumn: LocalDateTable_81446e89-0dad-476a-a2e2-64054e17f910.Date
+
+relationship 663d6d67-49a6-4f59-9976-b70a3ed108d7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: checkout_events.event_timestamp
+	toColumn: LocalDateTable_6ce687be-78ae-4b6a-a8c7-5c946e4b17fd.Date
+
+relationship 91e246c5-24b1-4535-9091-47be3d67e691
+	joinOnDateBehavior: datePartOnly
+	fromColumn: customers.registration_date
+	toColumn: LocalDateTable_b7208cc3-a674-459d-afd4-8379fc5ce210.Date
+
+relationship c7282da6-b75e-4a69-bf8e-0d6557b25cb5
+	joinOnDateBehavior: datePartOnly
+	fromColumn: date.full_date
+	toColumn: LocalDateTable_89d0dc3e-a053-491b-abb5-525ba38da979.Date
+
+relationship a19f8edb-3da2-4af5-be5d-afba07215265
+	joinOnDateBehavior: datePartOnly
+	fromColumn: sessions.session_end_timestamp
+	toColumn: LocalDateTable_87f20c2d-a48c-449f-a036-a55df219ac30.Date
+
+relationship 1160a7c6-e5fd-4761-a45c-55a811bb2bbe
+	joinOnDateBehavior: datePartOnly
+	fromColumn: sessions.start_timestamp_ist
+	toColumn: LocalDateTable_f5cb9328-7731-4585-b9b5-ec917c560bc2.Date
+
+relationship 4beacb4b-75ff-4a6c-b576-920d9205a7da
+	joinOnDateBehavior: datePartOnly
+	fromColumn: sessions.end_timestamp_ist
+	toColumn: LocalDateTable_8eab98c3-c0b4-4109-ae1d-dafe6e519596.Date
+
+relationship ab8de7d1-615b-3754-bee6-b14a58390242
+	fromColumn: sessions.customer_id
+	toColumn: customers.customer_id
+
+relationship a76d2a15-10c7-dc0d-acb8-098008ead9ee
+	fromColumn: cart_items.product_id
+	toColumn: products.product_id
+
+relationship 63d06cc9-c87f-bc37-33db-1f4780774af3
+	fromColumn: checkout_events.session_id
+	toColumn: sessions.session_id
+
+relationship 7854f8bb-231f-ef55-5ee7-46c7913f616c
+	fromColumn: payment_attempts.session_id
+	toColumn: sessions.session_id
+
+relationship 0d2177a4-3604-8a37-9851-23d15644e74d
+	fromColumn: orders.session_id
+	toColumn: sessions.session_id
+
+relationship 3981de09-2103-41ef-920b-8c12acaa7843
+	joinOnDateBehavior: datePartOnly
+	fromColumn: cart_items.item_updated_at_ist
+	toColumn: LocalDateTable_57d242c3-1eb2-487c-b239-f9b04c50497a.Date
+
+relationship d2a0ff27-4794-ec62-a999-333c5a61cffd
+	fromColumn: cart_items.cart_id
+	toColumn: Dim_Carts.cart_id
+
+relationship 5dc66332-a263-54a1-cb83-faf5b6186067
+	fromColumn: checkout_events.cart_id
+	toColumn: Dim_Carts.cart_id
+
+relationship bda5090b-f17e-efc9-0f51-074dacda4124
+	fromColumn: payment_attempts.cart_id
+	toColumn: Dim_Carts.cart_id
+
+relationship 13114548-265c-e2e9-5c75-0891b637812c
+	fromColumn: orders.cart_id
+	toColumn: Dim_Carts.cart_id
+
+relationship b83e99a8-0ebf-4178-9a26-8e3181eb7993
+	joinOnDateBehavior: datePartOnly
+	fromColumn: sessions.session_start_timestamp
+	toColumn: LocalDateTable_7f3431f5-8ff6-4221-8889-961e30969c89.Date
+
+relationship 1c9bc70c-c144-3bd2-259b-eb856faea5ea
+	fromColumn: sessions.session_date
+	toColumn: date.full_date
+
+relationship db9d6a69-df65-48dc-a926-c085795bdb3a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: payment_attempts.payment_timestamp
+	toColumn: LocalDateTable_971796c6-60e8-4dab-9509-14f7ba230316.Date
+
+relationship c7a1a344-3716-5b22-6c7c-1e4342608e4d
+	isActive: false
+	fromColumn: payment_attempts.payment_date
+	toColumn: date.full_date
+
+relationship 4247fff0-42ff-4c75-8a92-a8b2bd9eef4e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: orders.order_timestamp
+	toColumn: LocalDateTable_727d29fd-491c-4c56-aa15-46c6c32dc8a6.Date
+
+relationship df837003-933d-b371-724a-28e33af4eb40
+	isActive: false
+	fromColumn: orders.order_date
+	toColumn: date.full_date
+
+relationship 5aea0ff6-aa91-49d1-b33d-0cdf952beb46
+	joinOnDateBehavior: datePartOnly
+	fromColumn: cart_items.item_added_at_ist
+	toColumn: LocalDateTable_a89657f0-7dda-4c77-ae1b-5d30f295b783.Date
+
+relationship 36c898b5-1dbc-051f-00f3-38c80caf4e50
+	fromColumn: cart_items.cart_item_date
+	toColumn: date.full_date
+
+relationship 90a8c467-f8bd-4ffb-b02b-5c36d87a3bcc
+	joinOnDateBehavior: datePartOnly
+	fromColumn: checkout_events.event_timestamp_ist
+	toColumn: LocalDateTable_fa414107-8b8f-43c4-9304-de4c9e246c30.Date
+
+relationship 03ff95ce-c406-828e-0533-3d3022db1a6b
+	isActive: false
+	fromColumn: checkout_events.event_date
+	toColumn: date.full_date
+

@@ -1,0 +1,156 @@
+table cart_items
+	lineageTag: 00ce40d4-bb86-49f1-8736-e81caf962914
+
+	column cart_item_id
+		dataType: string
+		lineageTag: 0b51ee23-9a6a-440f-a17b-626ba7ce27a6
+		summarizeBy: none
+		sourceColumn: cart_item_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column cart_id
+		dataType: string
+		lineageTag: f1192cd9-4ced-41c3-9643-614acbb0869f
+		summarizeBy: none
+		sourceColumn: cart_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: f6b3e2af-8bd7-4bc5-8a01-7882bd0f1c26
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 7c3c787b-7ebf-4217-9dc3-a683b4cb4be8
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price
+		dataType: double
+		lineageTag: dbc09526-d806-49b4-8c2f-4a0fdef9c7ba
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_amount
+		dataType: double
+		lineageTag: 2f588066-05e2-4b5b-9930-d722450085d0
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column item_added_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 26f4bbeb-07ff-4da9-8961-648d11b2710e
+		summarizeBy: none
+		sourceColumn: item_added_at
+
+		variation Variation
+			isDefault
+			relationship: cc241809-7ab5-481f-99c8-ff08dfc77f87
+			defaultHierarchy: LocalDateTable_fbb980aa-6fab-4c7d-884a-befd23617ecb.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_updated_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: df799520-92c6-45f6-b874-48abcd39850c
+		summarizeBy: none
+		sourceColumn: item_updated_at
+
+		variation Variation
+			isDefault
+			relationship: b296b0e4-be24-4bb1-ae0c-6d39e2e8440f
+			defaultHierarchy: LocalDateTable_81446e89-0dad-476a-a2e2-64054e17f910.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column line_total
+		dataType: double
+		lineageTag: 526bfb72-0a66-483c-aec3-3f6157cea929
+		summarizeBy: sum
+		sourceColumn: line_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column item_status
+		dataType: string
+		lineageTag: d0d57d96-ffd3-4bd2-95d7-fc07721a8942
+		summarizeBy: none
+		sourceColumn: item_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_added_at_ist
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 48dd64be-efdc-4be5-aec6-4cc339c53923
+		summarizeBy: none
+		sourceColumn: item_added_at_ist
+
+		variation Variation
+			isDefault
+			relationship: 5aea0ff6-aa91-49d1-b33d-0cdf952beb46
+			defaultHierarchy: LocalDateTable_a89657f0-7dda-4c77-ae1b-5d30f295b783.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_updated_at_ist
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e1b8e0e7-2cea-48c9-a81f-de98716c1854
+		summarizeBy: none
+		sourceColumn: item_updated_at_ist
+
+		variation Variation
+			isDefault
+			relationship: 3981de09-2103-41ef-920b-8c12acaa7843
+			defaultHierarchy: LocalDateTable_57d242c3-1eb2-487c-b239-f9b04c50497a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column cart_item_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5c813c1c-e2d5-4af9-89d9-90752d52ae88
+		summarizeBy: none
+		sourceColumn: cart_item_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition cart_items = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("E:\Crt Abandonment part 2\Cleaned Data\cart_items.csv"), [Delimiter = ",", Columns = 12, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"cart_item_id", type text}, {"cart_id", type text}, {"product_id", type text}, {"quantity", Int64.Type}, {"unit_price", type number}, {"discount_amount", type number}, {"item_added_at", type datetime}, {"item_updated_at", type datetime}, {"line_total", type number}, {"item_status", type text}, {"item_added_at_ist", type datetimezone}, {"item_updated_at_ist", type datetimezone}}, "en-US"),
+				  #"Duplicated column" = Table.DuplicateColumn(#"Changed column type", "item_added_at_ist", "item_added_at_ist - Copy"),
+				  #"Renamed columns" = Table.RenameColumns(#"Duplicated column", {{"item_added_at_ist - Copy", "cart_item_date"}}),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Renamed columns", {{"cart_item_date", type date}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,561 @@
+table _Measure
+	lineageTag: 536bd25a-441b-42d1-894f-792519283240
+
+	measure 'Total Sessions' =
+			
+			DISTINCTCOUNT(sessions[session_id])
+			
+			// Counts the total number of unique browsing sessions.
+			// Each session is counted only once.
+		formatString: 0
+		lineageTag: dad26f2c-f75f-47c1-a014-c35eac45fe6e
+
+	measure 'Checkout Sessions' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(checkout_events[session_id]),
+			    checkout_events[event_name] = "checkout_initiated",
+			    checkout_events[event_status] = "success"
+			)
+			
+			// Counts unique sessions in which checkout was successfully initiated.
+			// Only successful checkout initiation events are included.
+		formatString: 0
+		lineageTag: dbf99be1-fd50-4479-bfad-00aaca8445d3
+
+	measure 'Completed Checkout Sessions' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(checkout_events[session_id]),
+			    checkout_events[event_name] = "order_completed",
+			    checkout_events[event_status] = "success"
+			)
+			// Counts unique sessions that resulted in a valid net order.
+			// Excludes orders where is_net_order is FALSE.
+		formatString: 0
+		lineageTag: 4cd20206-1187-4d84-b984-33103eda2de7
+
+	measure 'Abandoned Checkout Sessions' =
+			
+			VAR CheckoutSessionIDs =
+			    CALCULATETABLE(
+			        VALUES(checkout_events[session_id]),
+			        checkout_events[event_name] = "checkout_initiated",
+			        checkout_events[event_status] = "success"
+			    )
+			VAR CompletedSessionIDs =
+			    CALCULATETABLE(
+			        VALUES(orders[session_id]),
+			        orders[is_net_order] = TRUE()
+			    )
+			RETURN
+			    COUNTROWS(
+			        EXCEPT(CheckoutSessionIDs, CompletedSessionIDs)
+			    )
+			
+			// Identifies sessions where checkout was initiated successfully
+			// but no corresponding completed net order exists.
+			// EXCEPT returns sessions present in the first list but not the second.
+		formatString: 0
+		lineageTag: 22b23801-77aa-4c36-b1bc-f447c63d2422
+
+	measure 'Checkout Abandonment Rate' =
+			
+			DIVIDE(
+			    [Abandoned Checkout Sessions],
+			    [Checkout Sessions],
+			    0
+			)
+			
+			// Calculates the percentage of checkout sessions that were abandoned.
+			// DIVIDE safely handles division by zero.
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 4c0b518a-e7e1-463d-85b9-c70a7e6e7c9e
+
+	measure 'Checkout Conversion Rate' =
+			
+			DIVIDE(
+			    [Completed Checkout Sessions],
+			    [Checkout Sessions],
+			    0
+			)
+			
+			// Calculates the percentage of checkout sessions
+			// that resulted in completed net orders.
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 78c5a979-b9ed-412c-bd80-67d1ea692cd5
+
+	measure 'Step Sessions' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(checkout_events[session_id]),
+			    checkout_events[event_status] = "success"
+			)
+			
+			// Counts unique sessions that successfully reached a checkout event.
+			// When used with event_name or step_number in a visual,
+			// it shows the number of sessions reaching each funnel stage.
+		formatString: 0
+		lineageTag: dcf0edea-439d-4a68-87d9-3f6706527c8b
+
+	measure 'Step Conversion Rate' =
+			
+			VAR CurrentStep =
+			    SELECTEDVALUE(checkout_events[step_number])
+			
+			VAR PreviousStep =
+			    CurrentStep - 1
+			
+			VAR PreviousStepSessions =
+			    CALCULATETABLE(
+			        VALUES(checkout_events[session_id]),
+			        REMOVEFILTERS(checkout_events[event_name]),
+			        REMOVEFILTERS(checkout_events[step_number]),
+			        checkout_events[step_number] = PreviousStep,
+			        checkout_events[event_status] = "success"
+			    )
+			
+			VAR CurrentStepSessions =
+			    CALCULATETABLE(
+			        VALUES(checkout_events[session_id]),
+			        REMOVEFILTERS(checkout_events[event_name]),
+			        REMOVEFILTERS(checkout_events[step_number]),
+			        checkout_events[step_number] = CurrentStep,
+			        checkout_events[event_status] = "success"
+			    )
+			
+			VAR ProgressedSessions =
+			    COUNTROWS(
+			        INTERSECT(
+			            PreviousStepSessions,
+			            CurrentStepSessions
+			        )
+			    )
+			
+			RETURN
+			    IF(
+			        ISBLANK(CurrentStep) || CurrentStep <= 1,
+			        BLANK(),
+			        DIVIDE(
+			            ProgressedSessions,
+			            COUNTROWS(PreviousStepSessions)
+			        )
+			    )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: d53390fb-4355-4d4e-a70c-1a784c5b214e
+
+	measure 'Total Cart Value' =
+			
+			SUM(cart_items[line_total])
+			
+			// Adds all line-item values to calculate
+			// the total value of cart contents.
+		lineageTag: 4b4340f8-2899-4ac0-b050-09de8545e3ba
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average Cart Value' =
+			
+			VAR SelectedCustomers =
+			    VALUES(customers[customer_id])
+			RETURN
+			    AVERAGEX(
+			        FILTER(
+			            VALUES(Dim_Carts[cart_id]),
+			            VAR CartCustomer =
+			                CALCULATE(
+			                    SELECTEDVALUE(Dim_Carts[Customer ID])
+			                )
+			            RETURN
+			                CONTAINS(
+			                    SelectedCustomers,
+			                    customers[customer_id],
+			                    CartCustomer
+			                )
+			        ),
+			        CALCULATE(
+			            SUM(cart_items[line_total])
+			        )
+			    )
+		formatString: "₹"#,0;-"₹"#,0;"₹"#,0
+		lineageTag: b5153766-319f-4703-9567-6994ce6b0864
+
+		annotation PBI_FormatHint = {"currencyCulture":"bho-Deva-IN"}
+
+	measure 'Abandoned Cart Value' =
+			
+			VAR CartIDs =
+			    CALCULATETABLE(
+			        VALUES(cart_items[cart_id])
+			    )
+			VAR CheckoutCartIDs =
+			    CALCULATETABLE(
+			        VALUES(checkout_events[cart_id]),
+			        checkout_events[event_name] = "checkout_initiated",
+			        checkout_events[event_status] = "success"
+			    )
+			VAR AbandonedCartIDs =
+			    EXCEPT(CartIDs, CheckoutCartIDs)
+			RETURN
+			    SUMX(
+			        AbandonedCartIDs,
+			        CALCULATE(SUM(cart_items[line_total]))
+			    )
+			
+			// Identifies carts containing items but without successful checkout initiation.
+			// Calculates the value of each abandoned cart and adds those values together.
+			// EXCEPT identifies abandoned carts, while SUMX iterates through them.
+		lineageTag: b3e40fd5-aac6-4594-ba37-b42c394e4abc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Abandoned Carts' =
+			
+			VAR CartIDs =
+			    CALCULATETABLE(
+			        VALUES(cart_items[cart_id])
+			    )
+			VAR CheckoutCartIDs =
+			    CALCULATETABLE(
+			        VALUES(checkout_events[cart_id]),
+			        checkout_events[event_name] = "checkout_initiated",
+			        checkout_events[event_status] = "success"
+			    )
+			RETURN
+			    COUNTROWS(
+			        EXCEPT(CartIDs, CheckoutCartIDs)
+			    )
+			
+			// Counts unique carts containing items
+			// that have no successful checkout initiation event.
+		formatString: 0
+		lineageTag: 1522ca76-0d28-4672-8805-bc8001ef8017
+
+	measure 'Average Items per Cart' =
+			
+			AVERAGEX(
+			    VALUES(cart_items[cart_id]),
+			    CALCULATE(SUM(cart_items[quantity]))
+			)
+			
+			// Calculates the total quantity of products in each cart
+			// and then calculates the average quantity across unique carts.
+		formatString: 0
+		lineageTag: 22c30492-e303-40f6-90d3-19ea6a15a59b
+
+	measure 'Cart Item Quantity' =
+			
+			SUM(cart_items[quantity])
+			
+			// Adds the quantity column to calculate
+			// the total number of product units added to carts.
+		formatString: 0
+		lineageTag: b8cff146-2275-4045-81a0-0c11a155fe84
+
+	measure 'Total Payment Attempts' =
+			
+			COUNT(payment_attempts[payment_id])
+			
+			// Counts the total number of payment attempts
+			// using the payment_id column.
+		formatString: 0
+		lineageTag: 1713dcb9-b83d-41c8-9f2b-ff1c3bbb531f
+
+	measure 'Successful Payments' =
+			
+			CALCULATE(
+			    COUNT(payment_attempts[payment_id]),
+			    payment_attempts[payment_status] = "success"
+			)
+			
+			// Counts payment attempts where payment_status is success.
+		formatString: 0
+		lineageTag: 8cd51476-f071-439b-88fb-bc833002158e
+
+	measure 'Failed Payments' =
+			
+			CALCULATE(
+			    COUNT(payment_attempts[payment_id]),
+			    payment_attempts[payment_status] = "failed"
+			)
+			
+			// Counts payment attempts where payment_status is failed.
+			// Pending COD payments are not included.
+		formatString: 0
+		lineageTag: b7ef7e01-3cce-4446-9ded-dff0f215a156
+
+	measure 'Payment Failure Rate' =
+			
+			DIVIDE(
+			    [Failed Payments],
+			    [Successful Payments] + [Failed Payments],
+			    0
+			)
+			
+			
+			// Calculates the percentage of payment attempts that failed
+			// out of the total payment attempts.
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: a5b17a58-bfda-496c-afb9-d4eb2532b0a9
+
+	measure 'Recovered Carts' =
+			
+			VAR AbandonedCartIDs =
+			    CALCULATETABLE(
+			        VALUES(cart_items[cart_id]),
+			        REMOVEFILTERS(orders)
+			    )
+			VAR CheckoutCartIDs =
+			    CALCULATETABLE(
+			        VALUES(checkout_events[cart_id]),
+			        checkout_events[event_name] = "checkout_initiated",
+			        checkout_events[event_status] = "success"
+			    )
+			VAR InitiallyAbandoned =
+			    EXCEPT(AbandonedCartIDs, CheckoutCartIDs)
+			VAR PurchasedCartIDs =
+			    CALCULATETABLE(
+			        VALUES(orders[cart_id]),
+			        orders[is_net_order] = TRUE()
+			    )
+			RETURN
+			    COUNTROWS(
+			        INTERSECT(InitiallyAbandoned, PurchasedCartIDs)
+			    )
+			
+			// Identifies carts without successful checkout initiation
+			// and checks which of those carts appear in the net orders table.
+			// INTERSECT returns the cart IDs present in both lists.
+		formatString: 0
+		lineageTag: 6dd712a4-4201-43d3-b068-adbe0a929c0e
+
+	measure Measure
+		lineageTag: 6a76dd08-2acf-4924-85e7-d539b129f438
+
+		annotation 43dbc3e8-3a1c-4b6f-9923-b49ff7d6691c = True
+
+	measure 'Cart Recovery Rate' =
+			
+			DIVIDE(
+			    [Recovered Carts],
+			    [Abandoned Carts],
+			    0
+			)
+			
+			// Calculates the percentage of abandoned carts
+			// that were subsequently recovered.
+		lineageTag: de8a30f1-6816-4ac1-8ec9-491685ad436f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Recovered Cart Value' =
+			
+			VAR CartActivity =
+			    CALCULATETABLE(
+			        SUMMARIZE(
+			            checkout_events,
+			            checkout_events[cart_id],
+			            checkout_events[customer_id],
+			            "CartCreatedAt",
+			                CALCULATE(
+			                    MIN(checkout_events[event_timestamp]),
+			                    checkout_events[event_name] = "product_added_to_cart"
+			                )
+			        ),
+			        REMOVEFILTERS(checkout_events[event_name]),
+			        REMOVEFILTERS(checkout_events[event_status]),
+			        REMOVEFILTERS('date'),
+			        checkout_events[customer_id] <> "ANONYMOUS"
+			    )
+			
+			VAR AbandonedCarts =
+			    FILTER(
+			        CartActivity,
+			        VAR CurrentCart = checkout_events[cart_id]
+			        VAR CheckoutCount =
+			            CALCULATE(
+			                COUNTROWS(checkout_events),
+			                REMOVEFILTERS(checkout_events[event_name]),
+			                REMOVEFILTERS(checkout_events[event_status]),
+			                REMOVEFILTERS('date'),
+			                checkout_events[cart_id] = CurrentCart,
+			                checkout_events[event_name] = "checkout_initiated",
+			                checkout_events[event_status] = "success"
+			            )
+			        RETURN
+			            NOT ISBLANK([CartCreatedAt])
+			                && CheckoutCount = 0
+			    )
+			
+			VAR NetOrders =
+			    CALCULATETABLE(
+			        FILTER(
+			            orders,
+			            orders[is_net_order] = TRUE()
+			                && NOT ISBLANK(orders[customer_id])
+			                && orders[customer_id] <> "ANONYMOUS"
+			        ),
+			        USERELATIONSHIP(orders[order_date], 'date'[full_date])
+			    )
+			
+			VAR RecoveredOrders =
+			    FILTER(
+			        NetOrders,
+			        VAR CurrentCustomer = orders[customer_id]
+			        VAR PurchaseDate = orders[order_timestamp]
+			
+			        VAR MatchingAbandonedCarts =
+			            FILTER(
+			                AbandonedCarts,
+			                [customer_id] = CurrentCustomer
+			                    && [CartCreatedAt] <= PurchaseDate
+			                    && [CartCreatedAt] >= PurchaseDate - 7
+			            )
+			
+			        RETURN
+			            COUNTROWS(MatchingAbandonedCarts) > 0
+			    )
+			
+			RETURN
+			    SUMX(
+			        RecoveredOrders,
+			        orders[order_value]
+			    )
+		lineageTag: c97d10e6-eb47-4e97-abb3-129c923ccab4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Net Revenue' =
+			
+			CALCULATE(
+			    SUM(orders[order_value]),
+			    orders[is_net_order] = TRUE()
+			)
+			
+			// Adds the order values of all valid net orders.
+			// Excludes orders where is_net_order is FALSE.
+		lineageTag: d8b02dc2-9ef3-4a77-9ec0-87737f9917f8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Customers' =
+			
+			DISTINCTCOUNT(customers[customer_id])
+			
+			// Counts the number of unique customer IDs
+			// without counting duplicate customer records.
+		formatString: 0
+		lineageTag: 87168afe-d1a9-4501-bbd9-440fd7271e60
+
+	measure 'Average Checkout Duration' =
+			
+			AVERAGEX(
+			    FILTER(
+			        VALUES(checkout_events[session_id]),
+			        NOT ISBLANK(checkout_events[session_id])
+			    ),
+			    VAR CurrentSession = checkout_events[session_id]
+			
+			    VAR CheckoutStart =
+			        CALCULATE(
+			            MIN(checkout_events[event_timestamp_ist]),
+			            checkout_events[event_name] = "checkout_initiated"
+			        )
+			
+			    VAR SessionEnd =
+			        LOOKUPVALUE(
+			            sessions[end_timestamp_ist],
+			            sessions[session_id], CurrentSession
+			        )
+			
+			    RETURN
+			        IF(
+			            NOT ISBLANK(CheckoutStart)
+			                && NOT ISBLANK(SessionEnd)
+			                && SessionEnd >= CheckoutStart,
+			            DATEDIFF(CheckoutStart, SessionEnd, SECOND)
+			        )
+			)
+		formatString: 0
+		lineageTag: 809e43b7-6059-491d-88c5-f8ae2c97a278
+
+	measure 'Recovered Cart Value Display' =
+			
+			"₹" & FORMAT(
+			    DIVIDE([Recovered Cart Value], 100000),
+			    "0.0"
+			) & "L"
+		lineageTag: e6b70049-53fc-40d2-9ceb-dbe19dc91bef
+
+	measure 'Total Cart Value Display' =
+			
+			"₹" & FORMAT(
+			    DIVIDE([Total Cart Value], 10000000),
+			    "0.0"
+			) & "Cr"
+		lineageTag: 876293ef-06f1-40f0-bab8-b4f2d9f1bf86
+
+	measure 'Abandoned Cart Value Display' =
+			
+			"₹" & FORMAT(
+			    DIVIDE([Abandoned Cart Value], 10000000),
+			    "0.00"
+			) & "Cr"
+		lineageTag: 3b0d6cbb-a1a5-41fc-83be-1aa7cd910822
+
+	measure 'Sessions Lost Between Stages' =
+			
+			VAR CurrentStage =
+			    SELECTEDVALUE('Checkout Transitions'[Current Stage])
+			
+			VAR NextStage =
+			    SELECTEDVALUE('Checkout Transitions'[Next Stage])
+			
+			VAR CurrentStageSessions =
+			    CALCULATETABLE(
+			        VALUES(checkout_events[session_id]),
+			        REMOVEFILTERS(checkout_events[event_name]),
+			        REMOVEFILTERS(checkout_events[event_status]),
+			        checkout_events[event_name] = CurrentStage,
+			        checkout_events[event_status] = "success"
+			    )
+			
+			VAR NextStageSessions =
+			    CALCULATETABLE(
+			        VALUES(checkout_events[session_id]),
+			        REMOVEFILTERS(checkout_events[event_name]),
+			        REMOVEFILTERS(checkout_events[event_status]),
+			        checkout_events[event_name] = NextStage,
+			        checkout_events[event_status] = "success"
+			    )
+			
+			RETURN
+			    COUNTROWS(
+			        EXCEPT(
+			            CurrentStageSessions,
+			            NextStageSessions
+			        )
+			    )
+		formatString: 0
+		lineageTag: 6bf98ada-6bac-4a5f-9eb4-f823f81a382d
+
+	column Placeholder
+		dataType: int64
+		formatString: 0
+		lineageTag: f39d3851-3da7-41fa-a310-b3a07df01ee7
+		summarizeBy: sum
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measure = m
+		mode: import
+		source =
+				let
+				  Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlSKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Placeholder = _t]),
+				  #"Changed column type" = Table.TransformColumnTypes(Source, {{"Placeholder", Int64.Type}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

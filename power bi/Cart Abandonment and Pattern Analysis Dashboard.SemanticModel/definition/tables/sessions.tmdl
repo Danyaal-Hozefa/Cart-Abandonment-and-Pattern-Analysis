@@ -1,0 +1,151 @@
+table sessions
+	lineageTag: c2c0c782-2c88-4831-bbaa-299709b15611
+
+	column session_id
+		dataType: string
+		lineageTag: 65521f67-d200-4a28-ae8c-90032977afd9
+		summarizeBy: none
+		sourceColumn: session_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: e25583be-f57d-4196-827c-bd8cac932fdd
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column session_start_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b9a7f97b-0562-469a-a390-14452eea7253
+		summarizeBy: none
+		sourceColumn: session_start_timestamp
+
+		variation Variation
+			isDefault
+			relationship: b83e99a8-0ebf-4178-9a26-8e3181eb7993
+			defaultHierarchy: LocalDateTable_7f3431f5-8ff6-4221-8889-961e30969c89.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column session_end_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 79ea0049-22a2-4924-9b1b-33f676d72dd3
+		summarizeBy: none
+		sourceColumn: session_end_timestamp
+
+		variation Variation
+			isDefault
+			relationship: a19f8edb-3da2-4af5-be5d-afba07215265
+			defaultHierarchy: LocalDateTable_87f20c2d-a48c-449f-a036-a55df219ac30.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column device_type
+		dataType: string
+		lineageTag: b692e557-81da-47ca-bb56-70f7521d3801
+		summarizeBy: none
+		sourceColumn: device_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column operating_system
+		dataType: string
+		lineageTag: af78c512-5b2b-4169-addf-6a0ffd70e130
+		summarizeBy: none
+		sourceColumn: operating_system
+
+		annotation SummarizationSetBy = Automatic
+
+	column browser
+		dataType: string
+		lineageTag: 55bbbff7-cacd-4dff-93fa-0d545546f5d2
+		summarizeBy: none
+		sourceColumn: browser
+
+		annotation SummarizationSetBy = Automatic
+
+	column acquisition_channel
+		dataType: string
+		lineageTag: e5bfeb4b-f711-46fe-8f53-8c53bd98c668
+		summarizeBy: none
+		sourceColumn: acquisition_channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_timestamp_ist
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9279c776-80d0-43b7-ac59-81073562942f
+		summarizeBy: none
+		sourceColumn: start_timestamp_ist
+
+		variation Variation
+			isDefault
+			relationship: 1160a7c6-e5fd-4761-a45c-55a811bb2bbe
+			defaultHierarchy: LocalDateTable_f5cb9328-7731-4585-b9b5-ec917c560bc2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_timestamp_ist
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0817ca36-dd56-4860-b5c8-8a470baee4d2
+		summarizeBy: none
+		sourceColumn: end_timestamp_ist
+
+		variation Variation
+			isDefault
+			relationship: 4beacb4b-75ff-4a6c-b576-920d9205a7da
+			defaultHierarchy: LocalDateTable_8eab98c3-c0b4-4109-ae1d-dafe6e519596.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_sec
+		dataType: int64
+		formatString: 0
+		lineageTag: 70d0e378-c5a7-40e2-bf74-7749bbee5ca6
+		summarizeBy: sum
+		sourceColumn: duration_sec
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_bot
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c0014740-7cdc-412a-b182-4884f2b9fab0
+		summarizeBy: none
+		sourceColumn: is_bot
+
+		annotation SummarizationSetBy = Automatic
+
+	column session_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 80b01e5c-212e-4556-8dfa-c951b305eebf
+		summarizeBy: none
+		sourceColumn: session_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition sessions = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("E:\Crt Abandonment part 2\Cleaned Data\sessions.csv"), [Delimiter = ",", Columns = 12, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"session_id", type text}, {"customer_id", type text}, {"session_start_timestamp", type datetime}, {"session_end_timestamp", type datetime}, {"device_type", type text}, {"operating_system", type text}, {"browser", type text}, {"acquisition_channel", type text}, {"start_timestamp_ist", type datetimezone}, {"end_timestamp_ist", type datetimezone}, {"duration_sec", Int64.Type}, {"is_bot", type logical}}, "en-US"),
+				  #"Duplicated column" = Table.DuplicateColumn(#"Changed column type", "start_timestamp_ist", "start_timestamp_ist - Copy"),
+				  #"Renamed columns" = Table.RenameColumns(#"Duplicated column", {{"start_timestamp_ist - Copy", "session_date"}}),
+				  #"Changed column type 1" = Table.TransformColumnTypes(#"Renamed columns", {{"session_date", type date}})
+				in
+				  #"Changed column type 1"
+
+	annotation PBI_ResultType = Table
+

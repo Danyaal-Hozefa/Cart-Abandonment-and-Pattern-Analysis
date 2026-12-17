@@ -1,0 +1,26 @@
+table _Measures
+	lineageTag: 132bfcb7-430c-475f-aca9-439c22246546
+
+	column Placeholder
+		isHidden
+		formatString: 0
+		lineageTag: 71ff684e-44ff-4f76-9d55-9a04f3ca66f4
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source =
+				
+				DATATABLE(
+				    "Placeholder", INTEGER,
+				    {
+				        {1}
+				    }
+				)
+
+	annotation PBI_Id = 81b729a484f143aa9a424c8751ce6ee6
+

@@ -1,0 +1,160 @@
+table date
+	lineageTag: f4c26087-effc-4716-9bf1-46accc87c255
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b2e8a1e-1a15-445b-b421-2345054e715e
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8f2e312e-0935-4710-b123-b9d70dcf614f
+		summarizeBy: none
+		sourceColumn: full_date
+
+		variation Variation
+			isDefault
+			relationship: c7282da6-b75e-4a69-bf8e-0d6557b25cb5
+			defaultHierarchy: LocalDateTable_89d0dc3e-a053-491b-abb5-525ba38da979.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day
+		dataType: int64
+		formatString: 0
+		lineageTag: 1e3fa82e-ccd3-46a3-86e7-efeb46e7044c
+		summarizeBy: sum
+		sourceColumn: day
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: a30c5e63-f193-4397-aa91-2e40389b84f3
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_number
+		dataType: int64
+		formatString: 0
+		lineageTag: a41d6f56-de5d-4b24-bd7e-c29010cbe6a5
+		summarizeBy: sum
+		sourceColumn: weekday_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_number
+		dataType: int64
+		formatString: 0
+		lineageTag: af8f6266-6f3a-4fd3-b69e-36e7f1513e23
+		summarizeBy: sum
+		sourceColumn: week_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c01dad4-02da-4105-b7da-d1a428f7211f
+		summarizeBy: sum
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 61887a9d-293d-455d-adc5-df5e1a666a24
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 11d22205-f2e0-4b4f-89ab-4abf8ba5ccf4
+		summarizeBy: sum
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 89d3d31f-1550-4627-b6d7-d5ba8d562a2e
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: fb90d677-0081-430c-89da-5f1e094f23a4
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_holiday
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 950f2f85-027d-4310-b5d1-0206bd0b4f99
+		summarizeBy: none
+		sourceColumn: is_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_name
+		dataType: string
+		lineageTag: 237a81ed-f740-4627-80b7-04a5a2089dbd
+		summarizeBy: none
+		sourceColumn: event_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Year' =
+			
+			FORMAT('date'[full_date], "MMM yyyy")
+		lineageTag: 77270688-844c-432d-895f-d8dfbdf82550
+		summarizeBy: none
+		sortByColumn: 'Month Year Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Year Sort' =
+			
+			YEAR('date'[full_date]) * 100
+			    + MONTH('date'[full_date])
+		formatString: 0
+		lineageTag: c19df2ba-e1c0-4e6a-9dcb-c8e0f310b47b
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition date = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("E:\Crt Abandonment part 2\Cleaned Data\date.csv"), [Delimiter = ",", Columns = 13, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"date_key", Int64.Type}, {"full_date", type date}, {"day", Int64.Type}, {"day_name", type text}, {"weekday_number", Int64.Type}, {"week_number", Int64.Type}, {"month", Int64.Type}, {"month_name", type text}, {"quarter", Int64.Type}, {"year", Int64.Type}, {"is_weekend", type logical}, {"is_holiday", type logical}, {"event_name", type text}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

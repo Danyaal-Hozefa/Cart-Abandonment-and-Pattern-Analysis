@@ -1,0 +1,90 @@
+table products
+	lineageTag: 615c9454-56c2-45d6-9868-572465ea6004
+
+	column product_id
+		dataType: string
+		lineageTag: df970115-9ba0-4f8c-87a0-fea486388671
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: b58161ff-c48e-4938-b7c8-634dee070b27
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 85e1c67b-253f-4cf9-815f-6e83424b4dd1
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategory
+		dataType: string
+		lineageTag: 5709584d-692e-4a55-8679-d6693fa1d47b
+		summarizeBy: none
+		sourceColumn: subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: c00007a7-7276-4f92-9347-98c81069518d
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_price
+		dataType: int64
+		formatString: 0
+		lineageTag: b839d07a-cedf-4210-9f36-047e2b5f6bc5
+		summarizeBy: none
+		sourceColumn: product_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column mrp
+		dataType: int64
+		formatString: 0
+		lineageTag: af5bec2a-3e11-4d20-91d3-06989cd96584
+		summarizeBy: none
+		sourceColumn: mrp
+
+		annotation SummarizationSetBy = Automatic
+
+	column gst_rate
+		dataType: int64
+		formatString: 0
+		lineageTag: e3422a90-ea5c-41fe-918f-f21fe557468a
+		summarizeBy: none
+		sourceColumn: gst_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column stock_status
+		dataType: string
+		lineageTag: de90a5bc-5fa1-4afc-ad12-67eb9de14935
+		summarizeBy: none
+		sourceColumn: stock_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition products = m
+		mode: import
+		source =
+				let
+				  Source = Csv.Document(File.Contents("E:\Crt Abandonment part 2\Cleaned Data\products.csv"), [Delimiter = ",", Columns = 9, QuoteStyle = QuoteStyle.None]),
+				  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				  #"Changed column type" = Table.TransformColumnTypes(#"Promoted headers", {{"product_id", type text}, {"product_name", type text}, {"category", type text}, {"subcategory", type text}, {"brand", type text}, {"product_price", Int64.Type}, {"mrp", Int64.Type}, {"gst_rate", Int64.Type}, {"stock_status", type text}}, "en-US")
+				in
+				  #"Changed column type"
+
+	annotation PBI_ResultType = Table
+

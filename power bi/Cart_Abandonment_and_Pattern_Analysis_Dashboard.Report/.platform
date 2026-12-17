@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {
     "type": "Report",
-    "displayName": "Cart Abandonment and Pattern Analysis Dashboard"
+    "displayName": "Cart_Abandonment_and_Pattern_Analysis_Dashboard"
   },
   "config": {
     "version": "2.0",
-    "logicalId": "f32e8d81-c3a5-4198-a282-4206dc8100c8"
+    "logicalId": "0597c0bf-51e8-47d6-9ce4-cca81e25af7c"
   }
 }

@@ -1,0 +1,8 @@
+{
+  "version": "4.0",
+  "datasetReference": {
+    "byPath": {
+      "path": "../Cart_Abandonment_and_Pattern_Analysis_Dashboard.SemanticModel"
+    }
+  }
+}
